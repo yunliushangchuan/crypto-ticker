@@ -1,0 +1,107 @@
+  <dialog class="chart-dialog" id="chart-dialog" aria-labelledby="chart-pair">
+    <div class="chart-heading">
+      <form method="dialog">
+        <button class="chart-back" type="submit" autofocus>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m12 5-5 5 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          返回
+        </button>
+      </form>
+      <div class="chart-title">
+        <h2 id="chart-pair"></h2>
+        <span id="chart-market"></span>
+      </div>
+      <button class="chart-ai-btn" id="chart-ai-btn" type="button" title="点击使用 AI 进行盘面诊断">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0L9.5 5.5L15 7L9.5 8.5L8 14L6.5 8.5L1 7L6.5 5.5L8 0Z"/></svg>
+        <span>AI 诊断</span>
+      </button>
+      <span id="chart-status" role="status"></span>
+    </div>
+    <div class="chart-live">
+      <span id="chart-live-label">最新成交价</span>
+      <div class="chart-live-value">
+        <strong id="chart-live-price">—</strong>
+        <span>USDT</span>
+        <span class="change" id="chart-live-change" hidden></span>
+      </div>
+    </div>
+    <div class="chart-toolbar">
+      <div class="chart-modes" role="group" aria-label="图表类型">
+        <button type="button" data-chart-mode="candles" aria-pressed="true">K 线</button>
+        <button type="button" data-chart-mode="line" aria-pressed="false">分时</button>
+      </div>
+      <select id="chart-interval" aria-label="K 线周期">
+        <option value="1m">1 分钟</option>
+        <option value="5m">5 分钟</option>
+        <option value="15m" selected>15 分钟</option>
+        <option value="1h">1 小时</option>
+        <option value="4h">4 小时</option>
+        <option value="1d">日线</option>
+      </select>
+      <span id="chart-range" hidden>近 24 小时 · 1 分钟</span>
+      <div class="chart-view" role="group" aria-label="图表缩放">
+        <button id="chart-zoom-out" type="button" aria-label="缩小图表" title="缩小图表">−</button>
+        <button id="chart-zoom-in" type="button" aria-label="放大图表" title="放大图表">+</button>
+        <button id="chart-auto" type="button" aria-pressed="true" title="返回最新并自动适配图表">Auto</button>
+      </div>
+    </div>
+    <div class="chart-plot">
+      <canvas id="chart-canvas" role="img" tabindex="0" aria-label="价格走势，拖动查看历史，滚轮缩放，左右方向键选择数据，Home 恢复视图"></canvas>
+      <span class="chart-history" id="chart-history" role="status" hidden></span>
+      <div class="chart-placeholder" id="chart-placeholder">
+        <span id="chart-message"></span>
+        <button class="retry-button" id="chart-retry" type="button" hidden>重试</button>
+      </div>
+    </div>
+    <div class="chart-readout">
+      <p class="chart-point">
+        <span id="chart-time">—</span>
+        <span><strong id="chart-price">—</strong> USDT</span>
+      </p>
+      <div id="chart-ohlc" class="chart-ohlc" hidden>
+        <span>开 <b id="chart-open">—</b></span>
+        <span>高 <b id="chart-high">—</b></span>
+        <span>低 <b id="chart-low">—</b></span>
+        <span>收 <b id="chart-close">—</b></span>
+      </div>
+    </div>
+
+    <div class="chart-ai-panel" id="chart-ai-panel" hidden>
+      <div class="ai-panel-header">
+        <div class="ai-panel-title">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0L9.5 5.5L15 7L9.5 8.5L8 14L6.5 8.5L1 7L6.5 5.5L8 0Z"/></svg>
+          <strong>AI 盘面诊断</strong>
+          <span class="ai-model-tag" id="ai-model-tag">—</span>
+        </div>
+        <div class="ai-panel-actions">
+          <button class="ai-btn-text" id="ai-settings-toggle" type="button" title="配置 API Key 及模型">⚙️ 设置</button>
+          <button class="ai-icon-btn" id="ai-panel-close" type="button" aria-label="关闭分析">×</button>
+        </div>
+      </div>
+
+      <div class="ai-settings-card" id="ai-settings-card" hidden>
+        <div class="ai-settings" id="ai-settings-host"></div>
+      </div>
+
+      <div class="ai-quick-modes" id="ai-quick-modes">
+        <button type="button" class="ai-mode-btn" data-mode="comprehensive" aria-pressed="true">综合诊断</button>
+        <button type="button" class="ai-mode-btn" data-mode="levels" aria-pressed="false">支撑阻力位</button>
+        <button type="button" class="ai-mode-btn" data-mode="risk" aria-pressed="false">短线风险</button>
+      </div>
+
+      <div class="ai-body" id="ai-body">
+        <div class="ai-loading" id="ai-loading" hidden>
+          <span class="ai-spinner"></span>
+          <span id="ai-loading-text">AI 正在研判盘面趋势</span>
+        </div>
+        <div class="ai-result" id="ai-result"></div>
+      </div>
+
+      <div class="ai-panel-footer">
+        <span class="ai-disclaimer">⚠️ AI 生成内容仅供技术研究参考，不构成任何投资建议 (NFA)</span>
+        <div class="ai-footer-buttons">
+          <button type="button" class="ai-btn ai-btn-outline" id="ai-copy-btn" title="复制分析文本">复制</button>
+          <button type="button" class="ai-btn ai-btn-primary" id="ai-run-btn">重新分析</button>
+        </div>
+      </div>
+    </div>
+  </dialog>

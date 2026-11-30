@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="实时查看 BTC、ETH 和自选的 Binance 现货与 USDT 永续行情。">
+  <meta name="theme-color" content="#f7f6f2">
+  <title>币价速览</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./ticker.js" defer></script>
+</head>
+<body>
+  <main class="widget" aria-labelledby="title">
+    <header class="heading">
+      <div class="heading-brand">
+        <img class="app-mark" src="./app-icon.png" alt="" width="40" height="40">
+        <div>
+          <h1 id="title">币价速览</h1>
+          <p class="market-caption" id="market-label">Binance · 现货</p>
+        </div>
+      </div>
+      <p class="status" id="status" role="status" data-state="waiting">连接中</p>
+    </header>
+
+    <div class="market-switch" role="group" aria-label="市场类型">
+      <button type="button" data-market-choice="spot" aria-pressed="true">现货</button>
+      <button type="button" data-market-choice="futures" aria-pressed="false">合约</button>
+    </div>
+
+    <section class="advisor" id="advisor" aria-label="AI 策略" data-state="idle">
+      <div class="advisor-bar">
+        <button class="advisor-main" id="advisor-open" type="button">
+          <span class="advisor-dot" aria-hidden="true"></span>
+          <strong id="advisor-headline">AI 策略</strong>
+          <small id="advisor-sub">点开配置</small>
+        </button>
+        <span class="advisor-bias" id="advisor-bias" data-bias="none" hidden>—</span>
+        <button class="advisor-icon" id="advisor-gear" type="button" aria-label="AI 设置" title="AI 设置">⚙</button>
+      </div>
+      <div class="advisor-settings" id="advisor-settings" hidden></div>
+    </section>
+
+    <section class="watchlist" aria-label="自选行情">
+      <div class="columns">
+        <span>交易对</span>
+        <span>最新成交价</span>
+        <span>24h 涨跌</span>
+        <span></span>
+      </div>
+      <ul id="quotes" class="quotes"></ul>
+      <button class="add-button" type="button" id="open-picker">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        添加自选
+      </button>
+    </section>
+
+    <footer class="footer">
+      <span id="updated">等待行情</span>
+    </footer>
+    <noscript><p class="noscript">请启用 JavaScript 以查看行情和管理自选。</p></noscript>
+    <span id="notice" class="sr-only" role="status"></span>
+  </main>
+
+  <dialog id="picker" aria-labelledby="picker-title">
+    <div class="picker-heading">
+      <div>
+        <h2 id="picker-title">添加自选</h2>
+        <p class="market-caption" id="picker-market">现货</p>
+      </div>
+      <form method="dialog"><button type="submit" class="icon-button" aria-label="关闭">×</button></form>
+    </div>
+    <label class="sr-only" for="search">搜索币种或交易对</label>
+    <div class="search-box">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="m12 12 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="搜索币种，例如 SOL 或 SOL/USDT" autofocus>
+    </div>
+    <p id="picker-caption" class="picker-caption" role="status"></p>
+    <button id="retry-catalog" class="retry-button" type="button" hidden>重新加载</button>
+    <ul id="results" class="results" aria-label="可添加的交易对"></ul>
+  </dialog>
+
+  <dialog class="advisor-dialog" id="advisor-dialog" aria-labelledby="advisor-pair">
+    <div class="advisor-dialog-head">
+      <form method="dialog">
+        <button class="chart-back" type="submit">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m12 5-5 5 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          返回
+        </button>
+      </form>
+      <div class="advisor-dialog-title">
+        <h2 id="advisor-pair">—</h2>
+        <span id="advisor-dialog-market"></span>
+      </div>
+      <button class="advisor-icon" id="advisor-refresh" type="button" aria-label="重新分析" title="重新分析">⟳</button>
+    </div>
+    <div class="advisor-verdict">
+      <span class="advisor-bias" id="advisor-verdict-bias" data-bias="none">—</span>
+      <strong id="advisor-verdict-text">等待分析</strong>
+      <span class="advisor-confidence" id="advisor-verdict-confidence" hidden></span>
+    </div>
+    <div class="advisor-scroll">
+    <div class="advisor-levels" id="advisor-levels" hidden>
+      <div><span>入场</span><b id="advisor-entry">—</b></div>
+      <div><span>止损</span><b id="advisor-stop">—</b></div>
+      <div><span>目标</span><b id="advisor-target">—</b></div>
+    </div>
+    <div class="advisor-orders" id="advisor-orders" hidden>
+      <div class="advisor-orders-head">
+        <span>挂单建议</span>
+        <small id="advisor-orders-note"></small>
+      </div>
+      <ul class="advisor-order-list" id="advisor-order-list"></ul>
+    </div>
+    <div class="advisor-body" id="advisor-body">
+      <div class="advisor-loading" id="advisor-loading" hidden>
+        <span class="ai-spinner"></span>
+        <span id="advisor-loading-text">正在分析盘面…</span>
+      </div>
+      <div class="ai-result" id="advisor-result"></div>
+    </div>
+    </div>
+    <div class="advisor-foot">
+      <span class="ai-disclaimer" id="advisor-source">⚠️ AI 生成内容仅供技术研究参考，不构成任何投资建议 (NFA)</span>
+      <div class="ai-footer-buttons">
+        <button type="button" class="ai-btn ai-btn-outline" id="advisor-copy">复制</button>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="quote-template">
+    <li class="quote">
+      <div class="pair">
+        <span class="coin-icon" aria-hidden="true"></span>
+        <span class="pair-label"><strong class="base"></strong><small>USDT</small></span>
+      </div>
+      <span class="price">—</span>
+      <span class="change" data-direction="neutral">—</span>
+      <button class="icon-button remove" type="button">×</button>
+    </li>
+  </template>
+</body>
+</html>

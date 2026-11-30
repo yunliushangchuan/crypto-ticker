@@ -1,0 +1,9 @@
+.openai/
+desktop/out/
+*.user
+*.suo
+.vs/
+.env
+.env.*
+!.env.example
+ai-runtime.json
